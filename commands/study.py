@@ -60,7 +60,7 @@ class study(commands.Cog):
     @app_commands.guild_only()
     async def start(self, interaction: discord.Interaction, method: app_commands.Choice[str]):
 
-        technique = techniques[method.value]
+        technique = TECHNIQUES[method.value]
 
         #STORE session into dictionary under user's ID
         session = techniques.StudySession(interaction.user, interaction.channel, technique, self.time_tracker)
