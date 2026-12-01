@@ -1,14 +1,14 @@
 import discord
 import database
-import Techniques
+import techniques
 from discord import app_commands
 from discord.ext import commands
 import TimeTracker
 
-techniques = {
-    "pomodoro": Techniques.POMODORO,
-    "90minblock": Techniques.NINETY_MIN_BLOCK,
-    "freeflow": Techniques.FLOWTIME
+TECHNIQUES = {
+    "pomodoro": techniques.POMODORO,
+    "90minblock": techniques.NINETY_MIN_BLOCK,
+    "freeflow": techniques.FLOWTIME
 }
 
 class study(commands.Cog):
@@ -60,7 +60,7 @@ class study(commands.Cog):
     @app_commands.guild_only()
     async def start(self, interaction: discord.Interaction, method: app_commands.Choice[str]):
 
-        technique = techniques[method.value]
+        technique = TECHNIQUES[method.value]
 
         #STORE session into dictionary under user's ID
         session = techniques.StudySession(interaction.user, interaction.channel, technique, self.time_tracker)
