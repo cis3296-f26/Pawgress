@@ -80,5 +80,14 @@ class User(commands.Cog):
         else:
             await interaction.response.send_message("Too few coins to gift", ephemeral=True)
 
+
+    @app_commands.command(name="user_xp", description="Check your XP")
+    @app_commands.guild_only()
+    async def check_xp(self, interaction: discord.Interaction):
+        xp = await database.get_xp(interaction.user.id)
+        await interaction.response.send_message(
+            f"You have **{xp}** XP.", ephemeral=True
+        )
+
 async def setup(bot):
     await bot.add_cog(User(bot))

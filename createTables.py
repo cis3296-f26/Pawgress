@@ -28,7 +28,7 @@ async def init_db():
         for col in (
             "pet_last_update REAL",
             "last_alert INTEGER NOT NULL DEFAULT 100",
-            "channel_id TEXT"
+            "channel_id TEXT",
 
         ):
             try:
@@ -39,14 +39,22 @@ async def init_db():
         # creates user table if is not already created
         await db.execute("""
             CREATE TABLE IF NOT EXISTS "user" (
-                user_id       INTEGER PRIMARY KEY AUTOINCREMENT,
-                discord_id    TEXT NOT NULL UNIQUE,
-                username      TEXT NOT NULL,
-                coins INTEGER NOT NULL DEFAULT 0,
-                total_study_time INTEGER DEFAULT 0
-
+                user_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                discord_id       TEXT NOT NULL UNIQUE,
+                username         TEXT NOT NULL,
+                coins            INTEGER NOT NULL DEFAULT 0,
+                total_study_time INTEGER DEFAULT 0,
+                xp               INTEGER NOT NULL DEFAULT 0
             )
         """)
+
+        # Adds xp to older databases
+        try:
+            await db.execute(
+                'ALTER TABLE "user" ADD COLUMN xp INTEGER NOT NULL DEFAULT 0'
+            )
+        except aiosqlite.OperationalError:
+            pass
 
         # creates store table if is not already created
         await db.execute("""
