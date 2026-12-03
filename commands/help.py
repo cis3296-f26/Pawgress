@@ -53,8 +53,8 @@ class help(commands.Cog):
         embed.add_field(
             name="User",
             value=(
-                "/user_balance - Check how many coins you have\n"
-                "/user_inventory - Check your inventory to see items you have purchased"
+                "/user_gift - Gift coins to another person\n"
+                "/user_info - View inventory, balance, and xp"
             ),
             inline=False,
         )
