@@ -39,7 +39,7 @@ class User(commands.Cog):
         coins = await database.get_coins(interaction.user.id)
         xp = await database.get_xp(interaction.user.id)
 
-        embed = discord.Embed(title=f"{interaction.user.display_name}'s Inventory:")
+        embed = discord.Embed(title=f"**{interaction.user.display_name}'s Inventory:**")
 
         for item_name, quantity, hunger_value in inventory:
             embed.add_field(
@@ -50,7 +50,7 @@ class User(commands.Cog):
         embed.add_field(
             name = "",
             value = (
-                f"**Balance**= {coins} coins\n"
+                f"**Balance** = {coins} coins\n"
                 f"**Total XP** = {xp} XP"
             ),
             inline = False
