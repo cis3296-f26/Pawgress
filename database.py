@@ -411,3 +411,16 @@ async def gift_coins(gifter_id: int, giftee_id: int, amount: int):
         )
         await db.commit()
         return True
+    
+
+#LEADERBOARD METHODS-----------------------------------------------------------------------------------------------
+async def get_xp_ranking():
+    """Returns [(discord_id:int, username, xp)] for every user with xp > 0, highest first.
+    Ties go to whoever joined first (lowest user_id) so the order is always stable."""
+    async with connect() as db:
+        async with db.execute(
+            'SELECT discord_id, username, xp FROM "user" '
+            'WHERE xp > 0 ORDER BY xp DESC, user_id ASC'
+        ) as cur:
+            rows = await cur.fetchall()
+    return [(int(d), u, x) for d, u, x in rows]
