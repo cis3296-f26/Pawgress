@@ -16,6 +16,8 @@ async def connect():
         yield db
 #Methods to interact with the database, get or add information (read, write)
 
+#USER METHODS------------------------------------------------------------------------------------------
+
 #Gets a user info from the database if they exist otherwise it will add them
 async def get_or_create_user(discord_id: int, username: str) -> int:
     """Returns the internal user_id, creating the user row if needed."""
@@ -33,6 +35,27 @@ async def get_or_create_user(discord_id: int, username: str) -> int:
         )
         await db.commit()
         return cur.lastrowid
+
+async def add_xp(discord_id: int, username: str, xp_amount: int) -> bool:
+    """Adds xp to a user, creating the user row if needed."""
+    await get_or_create_user(discord_id, username)
+    async with connect() as db:
+        cur = await db.execute(
+            'UPDATE "user" SET xp = xp + ? WHERE discord_id = ?',
+            (xp_amount, str(discord_id)),
+        )
+        await db.commit()
+        return cur.rowcount > 0
+    
+async def get_xp(discord_id: int) -> int:
+    """Returns the user's current xp."""
+    async with connect() as db:
+        async with db.execute(
+            'SELECT xp FROM "user" WHERE discord_id = ?',
+            (str(discord_id),),
+        ) as cur:
+            row = await cur.fetchone()
+        return row[0] if row else 0
 
 #PET METHODS----------------------------------------------------------------------------------------------------------------------------------------------------
 

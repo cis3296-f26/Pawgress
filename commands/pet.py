@@ -105,6 +105,9 @@ class Pets(commands.Cog):
         reaction = hunger_reaction(food.value, hunger_before)
         hunger_restored = await database.get_item_hunger(food.value)
         new_hunger = await database.add_hunger(interaction.guild_id, hunger_restored)
+        
+        # Add XP based on the amount of hunger restored
+        await database.add_xp(interaction.user.id, interaction.user.name, hunger_restored)  
         await interaction.response.send_message(
             f"**{interaction.user.display_name}** fed {pet[1]} **{food.name}**!\n"
             f"**{reaction}**\n"
@@ -140,23 +143,6 @@ class Pets(commands.Cog):
         embed.set_thumbnail(url="attachment://image/pet_test/pet_test_0.jpg")
 
         await interaction.response.send_message(embed=embed, file=file)
-
-    @app_commands.command(name="inc_h", description="evil test")
-    @app_commands.guild_only()
-    async def inc_h(self, interaction: discord.Interaction):
-        if not await database.get_pet(interaction.guild_id):
-            await interaction.response.send_message("Pet not found.")
-            return
-        self.disp.hunger_increase()
-
-    @app_commands.command(name="dec_h", description="evil test")
-    @app_commands.guild_only()
-    async def dec_h(self, interaction: discord.Interaction):
-        if not await database.get_pet(interaction.guild_id):
-            await interaction.response.send_message("Pet not found.")
-            return
-        self.disp.hunger_decrease()
-
 
     @app_commands.command(name="pet_channel", description="Modify where pet messages are sent")
     @app_commands.guild_only()
