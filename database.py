@@ -98,7 +98,7 @@ async def get_pet(guild_id: int):
             return await cur.fetchone()
 
     #Creates a pet in the database (will not work if one exists in the server already)
-async def create_pet(guild_id: int, name: str, pet_type: str, hunger: int = 100):
+async def create_pet(guild_id: int, name: str, pet_type: str, hunger: int = 50):
     async with connect() as db:
         await db.execute(
             "INSERT INTO pet (pet_name, pet_type, pet_hunger, guild_id) "

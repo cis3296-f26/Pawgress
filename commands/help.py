@@ -54,7 +54,8 @@ class help(commands.Cog):
             name="User",
             value=(
                 "/user_gift - Gift coins to another person\n"
-                "/user_info - View inventory, balance, and xp"
+                "/user_info - View inventory, balance, and xp\n"
+                "/user_leaderboard - View the leaderboard"
             ),
             inline=False,
         )

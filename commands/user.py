@@ -85,14 +85,14 @@ class User(commands.Cog):
                 inline=True,
             )
         embed.add_field(
-            name = "Stats",
+            name = "", #no name needed for this field, just a spacer
             value = (
                 f"**Balance** = {coins} coins\n"
                 f"**Total XP** = {xp} XP"
             ),
             inline = False
         )
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        await interaction.response.send_message(embed=embed, ephemeral=False)
 
 
     @app_commands.command(name="user_leaderboard", description="Check the leaderboard")
