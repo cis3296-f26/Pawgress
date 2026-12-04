@@ -7,7 +7,7 @@ print(database.__file__)
 print(dir(database))
 
 #1: regular, 2: super, 3: mega
-COSTS = {1: 15, 2: 20, 3: 45} 
+COSTS = {1: 15, 2: 20, 3: 45, 4:70} 
 
 
 class Store(commands.Cog):
@@ -53,32 +53,45 @@ class Store(commands.Cog):
 
     #STORE BUY
     @app_commands.command(name="store_buy", description="Select and buy food")
-    @app_commands.describe(food="Choose your food item:")
-    @app_commands.choices(food=[
-        app_commands.Choice(name = "Regular Food", value = 1),
-        app_commands.Choice(name = "Super Food", value = 2),
-        app_commands.Choice(name = "Mega Food", value = 3)
-    ])
+    @app_commands.describe(food="Choose your food item")
     @app_commands.guild_only()
-    async def store_buy(self, interaction: discord.Interaction, food: app_commands.Choice[int]):
+    async def store_buy(self, interaction: discord.Interaction, food: int):
 
-        cost = COSTS[food.value]
-
-        new_balance = await database.purchase_item(
-            interaction.user.id,interaction.user.name,food.value,cost
+        status, data = await database.purchase_item(
+            interaction.user.id, interaction.user.name, food
         )
 
-        if new_balance is None:
+        if status == "no_item":
+            await interaction.response.send_message("That item doesn't exist.", ephemeral=True)
+        elif status == "out_of_stock":
             await interaction.response.send_message(
-                f"You don't have enough coins for {food.name}", ephemeral=True
+                f"**{data}** is out of stock. Check back after the next restock!", ephemeral=True
             )
-            return
+        elif status == "no_coins":
+            item_name, cost = data
+            await interaction.response.send_message(
+                f"You don't have enough coins for **{item_name}** ({cost} coins).", ephemeral=True
+            )
+        else:
+            item_name, cost, new_balance, stock_left = data
+            await interaction.response.send_message(
+                f"{interaction.user.display_name} bought **{item_name}** for {cost} coins!\n"
+                f"-# Balance: {new_balance} coins | {stock_left} left in stock"
+            )
 
-        await interaction.response.send_message(
-            f"{interaction.user.display_name} bought **{food.name}** for {cost} coins!"
-        )
+    @store_buy.autocomplete("food")
+    async def store_buy_autocomplete(self, interaction: discord.Interaction, current: str):
+        items = await database.get_store_items()
+        return [
+            app_commands.Choice(
+                name=f"{name} - {cost} coins ({'sold out' if stock <= 0 else f'{stock} left'})",
+                value=item_id,
+            )
+            for item_id, name, _hunger, cost, stock in items
+            if current.lower() in name.lower()
+        ][:25]
 
-#store restock notification
+    #store restock notification
     @tasks.loop(hours = 12)
     async def restock_loop(self):
         new_stock = await database.restock()

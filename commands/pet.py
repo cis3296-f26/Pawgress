@@ -31,6 +31,14 @@ FOOD_REACTIONS = {
         "Wonderful incredible amazing meal my dear, I will serve you to the ends of the earth",
         "My humble liege, while my appreciation to your offering holds no bounds, I am starved beyond belief. "
         "I can only nibble on this feast of kings"
+    ],
+
+    4:
+    [
+        "I utmost grateful! Words can not express how gratefull for this food!",
+        "Food granted by the gods. Pets and kings alike scower the world for this food.",
+        "I will follow thine greatness till the ends of the earth!",
+        "Thank you my liege! I am not peckish but I will save this feast for later."
     ]
 }
 
@@ -83,37 +91,54 @@ class Pets(commands.Cog):
     #FEED PET
     @app_commands.command(name="pet_feed", description="Feed your pet")
     @app_commands.describe(food="Choose what type of food to feed your pet")
-    @app_commands.choices(food=[
-        app_commands.Choice(name="Regular Food (15 coins)", value=1),
-        app_commands.Choice(name="Super Food (20 coins)", value=2),
-        app_commands.Choice(name="Mega Food (40 coins)", value=3)
-    ])
     @app_commands.guild_only()
-    async def pet_feed(self, interaction: discord.Interaction, food: app_commands.Choice[int]):
-        
+    async def pet_feed(self, interaction: discord.Interaction, food: int):
+
         pet = await database.get_pet(interaction.guild_id)
         if not pet:
             await interaction.response.send_message("Pet not found.", ephemeral=True)
             return
 
-        user_id = await database.get_or_create_user(interaction.user.id, interaction.user.name)
-        if not await database.remove_item(user_id, food.value):
-            await interaction.response.send_message(f"You don't have **{food.name}**!", ephemeral=True)
+        item = await database.get_item(food)
+        if item is None:
+            await interaction.response.send_message("That item doesn't exist.", ephemeral=True)
             return
+        item_name, hunger_restored, _cost, _stock = item
 
         hunger_before = await database.get_hunger(interaction.guild_id)
-        reaction = hunger_reaction(food.value, hunger_before)
-        hunger_restored = await database.get_item_hunger(food.value)
+        if hunger_before >= database.HUNGER_MAX:
+            await interaction.response.send_message(f"{pet[1]} is already full!", ephemeral=True)
+            return
+
+        # Everything that can fail is done; now consume the item
+        user_id = await database.get_or_create_user(interaction.user.id, interaction.user.name)
+        if not await database.remove_item(user_id, food):
+            await interaction.response.send_message(
+                f"You don't have any **{item_name}**!", ephemeral=True
+            )
+            return
+
+        reaction = hunger_reaction(food, hunger_before)
         new_hunger = await database.add_hunger(interaction.guild_id, hunger_restored)
-        
+
         # Add XP based on the amount of hunger restored
-        await database.add_xp(interaction.user.id, interaction.user.name, hunger_restored)  
+        await database.add_xp(interaction.user.id, interaction.user.name, hunger_restored)
+
         await interaction.response.send_message(
-            f"**{interaction.user.display_name}** fed {pet[1]} **{food.name}**!\n"
+            f"**{interaction.user.display_name}** fed {pet[1]} **{item_name}**!\n"
             f"**{reaction}**\n"
             f"{database.hunger_bar(new_hunger)}"
         )
 
+    @pet_feed.autocomplete("food")
+    async def pet_feed_autocomplete(self, interaction: discord.Interaction, current: str):
+        items = await database.get_store_items()
+        return [
+            app_commands.Choice(name=f"{name} (+{hunger} hunger)", value=item_id)
+            for item_id, name, hunger, _cost, _stock in items
+            if current.lower() in name.lower()
+        ][:25]
+    
     #PET DISPLAY
     @app_commands.command(name="pet_display", description="Display the state of your pet")
     @app_commands.guild_only()
