@@ -31,6 +31,14 @@ FOOD_REACTIONS = {
         "Wonderful incredible amazing meal my dear, I will serve you to the ends of the earth",
         "My humble liege, while my appreciation to your offering holds no bounds, I am starved beyond belief. "
         "I can only nibble on this feast of kings"
+    ],
+
+    4:
+    [
+        "I utmost grateful! Words can not express how gratefull for this food!",
+        "Food granted by the gods. Pets and kings alike scower the world for this food.",
+        "I will follow thine greatness till the ends of the earth!"
+        "Thank you my liege! I am not peckish but I will save this feast for later."
     ]
 }
 
@@ -84,9 +92,10 @@ class Pets(commands.Cog):
     @app_commands.command(name="pet_feed", description="Feed your pet")
     @app_commands.describe(food="Choose what type of food to feed your pet")
     @app_commands.choices(food=[
-        app_commands.Choice(name="Regular Food (15 coins)", value=1),
-        app_commands.Choice(name="Super Food (20 coins)", value=2),
-        app_commands.Choice(name="Mega Food (40 coins)", value=3)
+        app_commands.Choice(name="Regular Food (15 Hunger)", value=1),
+        app_commands.Choice(name="Super Food (25 Hunger)", value=2),
+        app_commands.Choice(name="Mega Food (50 Hunger)", value=3),
+        app_commands.Choice(name="Golden Treat (100 Hunger)", value=4)
     ])
     @app_commands.guild_only()
     async def pet_feed(self, interaction: discord.Interaction, food: app_commands.Choice[int]):

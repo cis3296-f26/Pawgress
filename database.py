@@ -57,6 +57,34 @@ async def get_xp(discord_id: int) -> int:
             row = await cur.fetchone()
         return row[0] if row else 0
 
+    #Coin gifting method
+async def gift_coins(gifter_id: int, giftee_id: int, amount: int):
+    async with connect() as db:
+        cur = await db.execute(
+            'UPDATE "user" SET coins = coins - ? WHERE discord_id = ? and coins >= ?',
+            (amount, str(gifter_id), amount),
+        )
+        if cur.rowcount == 0:
+            return False
+        await db.execute(
+            'UPDATE "user" SET coins = coins + ? WHERE discord_id = ?',
+            (amount, str(giftee_id)),
+        )
+        await db.commit()
+        return True
+    
+    #gets a ordered list of users based on the greates xp count
+async def get_xp_ranking():
+    """Returns [(discord_id:int, username, xp)] for every user with xp > 0, highest first.
+    Ties go to whoever joined first (lowest user_id) so the order is always stable."""
+    async with connect() as db:
+        async with db.execute(
+            'SELECT discord_id, username, xp FROM "user" '
+            'WHERE xp > 0 ORDER BY xp DESC, user_id ASC'
+        ) as cur:
+            rows = await cur.fetchall()
+    return [(int(d), u, x) for d, u, x in rows]
+
 #PET METHODS----------------------------------------------------------------------------------------------------------------------------------------------------
 
     #Get pet information from database
@@ -153,16 +181,63 @@ async def get_store_catalog():
             return await cursor.fetchall()
 
     # adds a purchased item to there inventory
-async def purchase_item(discord_id: int, username: str, item_id: int, cost: int):
+async def get_store_items():
+    """Returns [(item_id, item_name, item_hunger_value, item_cost, stock)] ordered by item_id."""
+    async with connect() as db:
+        async with db.execute(
+            "SELECT item_id, item_name, item_hunger_value, item_cost, stock "
+            "FROM store ORDER BY item_id"
+        ) as cur:
+            return await cur.fetchall()
+
+
+async def get_item(item_id: int):
+    """Returns (item_name, item_hunger_value, item_cost, stock) or None."""
+    async with connect() as db:
+        async with db.execute(
+            "SELECT item_name, item_hunger_value, item_cost, stock "
+            "FROM store WHERE item_id = ?",
+            (item_id,),
+        ) as cur:
+            return await cur.fetchone()
+
+async def purchase_item(discord_id: int, username: str, item_id: int):
+    """
+    Buys one item: checks stock, takes coins, adds to inventory, all in one transaction.
+    Returns (status, data):
+      ("ok", (item_name, cost, new_balance, stock_left))
+      ("no_item", None)
+      ("out_of_stock", item_name)
+      ("no_coins", (item_name, cost))
+    """
     user_id = await get_or_create_user(discord_id, username)
     async with connect() as db:
+        async with db.execute(
+            "SELECT item_name, item_cost FROM store WHERE item_id = ?", (item_id,)
+        ) as cur:
+            item = await cur.fetchone()
+        if item is None:
+            return "no_item", None
+        item_name, cost = item
+
+        # Take one from stock (only succeeds if any is left)
+        cur = await db.execute(
+            "UPDATE store SET stock = stock - 1 WHERE item_id = ? AND stock > 0",
+            (item_id,),
+        )
+        if cur.rowcount == 0:
+            await db.rollback()
+            return "out_of_stock", item_name
+
+        # Take the coins (only succeeds if they can afford it)
         cur = await db.execute(
             'UPDATE "user" SET coins = coins - ? WHERE user_id = ? AND coins >= ?',
-            (cost,user_id, cost),
+            (cost, user_id, cost),
         )
-
         if cur.rowcount == 0:
-            return None
+            # puts the stock back
+            await db.rollback()
+            return "no_coins", (item_name, cost)
 
         await db.execute(
             """
@@ -174,14 +249,16 @@ async def purchase_item(discord_id: int, username: str, item_id: int, cost: int)
         )
 
         async with db.execute(
-            'SELECT coins FROM "user" WHERE user_id = ?',
-                (user_id,),
+            'SELECT coins FROM "user" WHERE user_id = ?', (user_id,)
         ) as cur:
-            row = await cur.fetchone()
-        new_balance = row[0]
+            new_balance = (await cur.fetchone())[0]
+        async with db.execute(
+            "SELECT stock FROM store WHERE item_id = ?", (item_id,)
+        ) as cur:
+            stock_left = (await cur.fetchone())[0]
 
         await db.commit()
-        return new_balance
+        return "ok", (item_name, cost, new_balance, stock_left)
     
     # will restock the store with random intervals.
 async def restock():
@@ -396,31 +473,3 @@ async def set_last_alert(guild_id: int, level: int):
             (level, str(guild_id)),
         )
         await db.commit()
-
-async def gift_coins(gifter_id: int, giftee_id: int, amount: int):
-    async with connect() as db:
-        cur = await db.execute(
-            'UPDATE "user" SET coins = coins - ? WHERE discord_id = ? and coins >= ?',
-            (amount, str(gifter_id), amount),
-        )
-        if cur.rowcount == 0:
-            return False
-        await db.execute(
-            'UPDATE "user" SET coins = coins + ? WHERE discord_id = ?',
-            (amount, str(giftee_id)),
-        )
-        await db.commit()
-        return True
-    
-
-#LEADERBOARD METHODS-----------------------------------------------------------------------------------------------
-async def get_xp_ranking():
-    """Returns [(discord_id:int, username, xp)] for every user with xp > 0, highest first.
-    Ties go to whoever joined first (lowest user_id) so the order is always stable."""
-    async with connect() as db:
-        async with db.execute(
-            'SELECT discord_id, username, xp FROM "user" '
-            'WHERE xp > 0 ORDER BY xp DESC, user_id ASC'
-        ) as cur:
-            rows = await cur.fetchall()
-    return [(int(d), u, x) for d, u, x in rows]
