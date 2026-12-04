@@ -125,11 +125,34 @@ class Pets(commands.Cog):
         # Add XP based on the amount of hunger restored
         await database.add_xp(interaction.user.id, interaction.user.name, hunger_restored)
 
-        await interaction.response.send_message(
-            f"**{interaction.user.display_name}** fed {pet[1]} **{item_name}**!\n"
-            f"**{reaction}**\n"
-            f"{database.hunger_bar(new_hunger)}"
+        #Display pet card and then message at the buttom
+        hunger = await database.get_hunger(interaction.guild_id)
+        image_path = self.disp.display(hunger, pet[2])
+        
+        pet_card = self.disp.display_pet_card(
+            image_path,
+            pet[1],
+            pet[2],
+            hunger
         )
+
+        file = discord.File(pet_card, filename="pet_card.png")
+
+        embed = discord.Embed(
+            color=discord.Color.from_rgb(97, 191, 174)
+        )
+        embed.set_image(url="attachment://pet_card.png")
+        embed.add_field(
+            name=f"**{interaction.user.display_name}** fed {pet[1]} **{item_name}**!",
+            value=(
+                f"__{reaction}__"
+            ),
+            inline=False,
+        )
+
+        embed.set_footer(text="Pawgress • Study and feed your pet!")
+
+        await interaction.response.send_message(embed=embed, file=file)
 
     @pet_feed.autocomplete("food")
     async def pet_feed_autocomplete(self, interaction: discord.Interaction, current: str):
@@ -153,7 +176,6 @@ class Pets(commands.Cog):
         image_path = self.disp.display(hunger, pet[2])
         
         
-
         pet_card = self.disp.display_pet_card(
             image_path,
             pet[1],
@@ -169,7 +191,7 @@ class Pets(commands.Cog):
 
         embed.set_image(url="attachment://pet_card.png")
 
-        embed.set_footer(text="Pawgress • Take care of your pet!")
+        embed.set_footer(text="Pawgress • Study and feed your pet!")
 
         await interaction.response.send_message(embed=embed, file=file)
 

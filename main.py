@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 import createTables
 import database
+import DisplayPet
 
 env_path = Path(__file__).parent / ".env"
 print("Looking for:", env_path, "| exists:", env_path.exists())
@@ -26,6 +27,7 @@ DEFAULT_PET_TYPE = "Dog"
 class PawgressBot(commands.Bot):
     def __init__(self):
         super().__init__(command_prefix="/", intents=intents)
+        self.disp = DisplayPet.DisplayPet()
 
     async def setup_hook(self):
         #Create tables first
@@ -63,10 +65,32 @@ class PawgressBot(commands.Bot):
 
         if channel is not None:
             await database.set_alert_channel(guild.id, channel.id)
+
+            pet = await database.get_pet(guild.id)
+            hunger = await database.get_hunger(guild.id)
+
+            image_path = self.disp.display(hunger, pet[2])
+                    
+            pet_card = self.disp.display_pet_card(
+                image_path,
+                pet[1],
+                pet[2],
+                hunger
+            )
+            
+            file = discord.File(pet_card, filename="pet_card.png")
+            
+            embed = discord.Embed(
+                color=discord.Color.from_rgb(97, 191, 174)
+            )
+            
+            embed.set_image(url="attachment://pet_card.png")
+            embed.set_footer(text="Pawgress • Study and feed your pet!")
+
             await channel.send(
                 f"Hello! I'm **{DEFAULT_PET_NAME}** the **{DEFAULT_PET_TYPE}**, your new study companion! 🐾\n"
                 f"Use `/pet_rename` and `/pet_change` to make me your own, or `/help` to see everything I can do.\n"
-                f"-# I'll post alerts here. Use `/pet_channel` to pick a different channel."
+                f"-# I'll post alerts here. Use `/pet_channel` to pick a different channel.", embed=embed, file=file
             )
 
 
