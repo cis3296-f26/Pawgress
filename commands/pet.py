@@ -121,8 +121,12 @@ class Pets(commands.Cog):
 
         pet = await database.get_pet(interaction.guild_id)
         hunger = await database.get_hunger(interaction.guild_id)
-
-        image_path = self.disp.display(hunger)
+        if pet is None:
+            await interaction.response.send_message("Pet not found.")
+            return
+        image_path = self.disp.display(hunger, pet[2])
+        
+        
 
         pet_card = self.disp.display_pet_card(
             image_path,

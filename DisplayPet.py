@@ -6,7 +6,13 @@ class DisplayPet:
     #pet will have 4 levels of hunger; start as 0, goes to 3 when starved
     hunger = 0
     #this will eventually become an array of actual images to send.
-    image_array = ["images/pet_test/pet_test_3.jpg", "images/pet_test/pet_test_2.jpg", "images/pet_test/pet_test_1.jpg", "images/pet_test/pet_test_0.jpg"]
+    pets = ["Capybara", "Cat", "Dog", "Ferret", "Raccoon"]
+    image_array = [
+                   ["images/cap/cap3.jpg", "images/cap/cap2.jpg", "images/cap/cap1.jpg", "images/cap/cap0.jpg"],
+                   ["images/cat/cat3.webp", "images/cat/cat2.webp", "images/cat/cat1.webp", "images/cat/cat0.webp"],
+                   ["images/dog/dog3.webp", "images/dog/dog2.webp", "images/dog/dog1.webp", "images/dog/dog0.webp"],
+                   ["images/fer/fer3.webp", "images/fer/fer2.webp", "images/fer/fer1.webp", "images/fer/fer0.webp"],
+                   ["images/rac/rac3.webp", "images/rac/rac2.webp", "images/rac/rac1.webp", "images/rac/rac0.webp"]]
 
     def __init__(self):
         pass
@@ -23,8 +29,9 @@ class DisplayPet:
     # need function that sends image dependent on hunger
     # need function to swap image array on pet type change
 
-    def display(self, hunger):
-        return self.image_array[max(0, hunger - 1) // 25]
+    def display(self, hunger, type):
+        t = self.pets.index(type)
+        return self.image_array[t][max(0, hunger - 1) // 25]
 
     def hunger_bar(self, hunger):
         total_boxes = 10
