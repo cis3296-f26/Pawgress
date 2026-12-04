@@ -12,33 +12,34 @@ print(dir(database))
 
 FOOD_REACTIONS = {
     1: [
-        "I mean yeah man whatever, Im starved over here and you offer me as close to nothing as it gets",
-        "You know I eat earlier than this, let me get hungry like this again and Im leaving",
-        "Regular food again, you could try mixing it up every once and awhile",
-        "Thank you bubby"
+        "A regular food!?!?!? I am still so starving!!!! Time to lock in!!!!",
+        "I am still so hungry!!! You need to get to studying!!!",
+        "Ah, ol' reliable",
+        "What would I do without you :)"
     ],
     2: [
-        "So hungry is me, my affliction it still remains",
-        "Some years ago- never mind how long precisely- having little or no food in my stomach, "
-        "I felt hunger, that is no more",
-        "I am a thinking, breathing creature, and you have made this thinking, breathing "
-        "creature, very happy today",
-        "My tummy is so so full, I couldn't eat yet another morsel",
+        "One meal can only do so much, you need to hit the books more often",
+        "Ah, a Super Food, very very good",
+        "Man what a luxury! Thanks for this Super Food",
+        "I am so so full, I couldn't eat another morsel",
     ],
     3: [
-        "Oh sweet ambrosia, how I needed this to rise from the ashes and soar again",
-        "I could not have asked for anything more, you have made my week. NO! YOU HAVE MADE MY YEAR!",
-        "Wonderful incredible amazing meal my dear, I will serve you to the ends of the earth",
-        "My humble liege, while my appreciation to your offering holds no bounds, I am starved beyond belief. "
-        "I can only nibble on this feast of kings"
+        "Oh sweet ambrosia, your studying efforts have helped me out tremendously!",
+        "Not only have your efforts afforded me this wonderful Mega Food,"
+        " imagine what this'll do for your grades!",
+        "Wonderful incredible amazing Mega Food my dear, I will "
+        "be by your side till the end of the earth!",
+        "My humble liege, while my appreciation to your offering holds no bounds, I am full beyond belief. "
+        "I can only nibble on this feast for kings"
     ],
 
     4:
     [
-        "I utmost grateful! Words can not express how gratefull for this food!",
-        "Food granted by the gods. Pets and kings alike scower the world for this food.",
-        "I will follow thine greatness till the ends of the earth!",
-        "Thank you my liege! I am not peckish but I will save this feast for later."
+        "I am utmost grateful! Words cannot express how happy I am to have this golden treat!!",
+        "Food granted by the gods. Pets and kings spend years searching for a treat just like this.",
+        "Your brain power must be unmatched to afford this!"
+        " I will follow thy greatness till the end of the earth!",
+        "Thank you my liege! This feast has fed me for a thousand years!"
     ]
 }
 
