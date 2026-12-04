@@ -119,28 +119,27 @@ class Pets(commands.Cog):
     @app_commands.guild_only()
     async def pet_display(self, interaction: discord.Interaction):
 
-        #(pet_id, pet_name, pet_type, pet_hunger) or None
-
         pet = await database.get_pet(interaction.guild_id)
         hunger = await database.get_hunger(interaction.guild_id)
 
-        if not pet:
-            await interaction.response.send_message("Pet not found.")
-            return
         image_path = self.disp.display(hunger)
-        file = discord.File(image_path, filename=image_path)
+
+        pet_card = self.disp.display_pet_card(
+            image_path,
+            pet[1],
+            pet[2],
+            hunger
+        )
+
+        file = discord.File(pet_card, filename="pet_card.png")
 
         embed = discord.Embed(
-            title = f"{pet[1]} the {pet[2]}"
-        )
-            
-        embed.add_field(
-            name="Hunger",
-            value=database.hunger_bar(hunger),
-            inline=False
+            color=discord.Color.from_rgb(97, 191, 174)
         )
 
-        embed.set_thumbnail(url="attachment://image/pet_test/pet_test_0.jpg")
+        embed.set_image(url="attachment://pet_card.png")
+
+        embed.set_footer(text="Pawgress • Take care of your pet!")
 
         await interaction.response.send_message(embed=embed, file=file)
 

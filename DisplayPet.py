@@ -1,4 +1,6 @@
-#pip install pillow
+from PIL import Image, ImageDraw, ImageFont
+from io import BytesIO
+
 class DisplayPet:
 
     #pet will have 4 levels of hunger; start as 0, goes to 3 when starved
@@ -23,3 +25,87 @@ class DisplayPet:
 
     def display(self, hunger):
         return self.image_array[max(0, hunger - 1) // 25]
+
+    def hunger_bar(self, hunger):
+        total_boxes = 10
+
+        filled = round(hunger / 100 * total_boxes)
+        empty = total_boxes - filled
+
+        return "█" * filled + "░" * empty
+
+
+
+    #This is what the user sees when they wanna display pet
+    def display_pet_card(self, image_path, pet_name, pet_type, hunger):
+
+        width, height = 600, 220
+
+        img = Image.new("RGB", (width, height), (45, 49, 55))
+        draw = ImageDraw.Draw(img)
+
+        draw.rounded_rectangle(
+            (0, 0, width - 1, height - 1),
+            radius=20,
+            fill=(45, 49, 55)
+        )
+
+        # Load pet image
+        pet = Image.open(image_path).convert("RGBA")
+        pet.thumbnail((170, 170), Image.Resampling.NEAREST)
+
+        pet_x = 25
+        pet_y = (height - pet.height) // 2
+
+        img.paste(pet, (pet_x, pet_y), pet)
+
+        # Pet name
+        name = f"{pet_name} The {pet_type}"
+        max_width = 345
+        font_size = 40
+
+        while font_size > 12:
+            title_font = ImageFont.truetype(
+                "arial.ttf",
+                font_size
+            )
+            text_width = draw.textbbox(
+                (0, 0),
+                name,
+                font=title_font
+            )[2]
+
+            if text_width <= max_width:
+                break
+
+            font_size -= 1
+
+        draw.text(
+            (225, 45),
+            name,
+            font=title_font,
+            fill=(255, 255, 255)
+        )
+            
+        # Hunger
+        hunger_font = ImageFont.truetype("arial.ttf", 30)
+
+        draw.text(
+            (225, 105),
+            f"Hunger: {hunger}/100",
+            font=hunger_font,
+            fill=(200, 200, 200)
+        )
+        draw.text(
+            (225, 150),
+            self.hunger_bar(hunger),
+            font=hunger_font,
+            fill=(97, 191, 174)
+        )
+
+        # Return image
+        output = BytesIO()
+        img.save(output, format="PNG")
+        output.seek(0)
+
+        return output
