@@ -99,6 +99,10 @@ class Store(commands.Cog):
         if self.restock_loop.current_loop == 0:
             return
 
+        notif = None
+        if new_stock["Golden Treat"] > 0:
+            notif = "**Golden Treat** is now in stock!"
+
         lines = "\n".join(f"**{name}**: {qty}" for name, qty in new_stock.items())
         embed = discord.Embed(
             title="The store has been restocked!",
@@ -110,7 +114,7 @@ class Store(commands.Cog):
             if channel is None:
                 continue
             try:
-                await channel.send(embed=embed)
+                await channel.send(content=notif, embed=embed)
             except discord.Forbidden:
                 pass  # bot can't post there; skip it
 
