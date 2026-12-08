@@ -11,7 +11,7 @@ def disp():
 @pytest.fixture(autouse=True)
 def fake_font(monkeypatch):
     # arial.ttf is Windows-only; substitute Pillow's built-in scalable font
-    fonts = {n: ImageFont.load_default(n) for n in range(12, 41)}   # built before patching
+    fonts = {n: ImageFont.load_default(n) for n in range(12, 41)}
     monkeypatch.setattr(ImageFont, "truetype", lambda name, size: fonts[size])
 
 
