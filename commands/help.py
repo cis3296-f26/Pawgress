@@ -27,7 +27,7 @@ class help(commands.Cog):
             value=(
                 "/pet_rename - Rename your pet\n"
                 "/pet_change - Change your pet type\n"
-                "/pet_hunger - Check how hungry your pet is\n"
+                "/pet_display - Display your pet\n"
                 "/pet_feed - Feed your pet\n"
                 "/pet_channel - Modify where pet messages are sent"
             ),

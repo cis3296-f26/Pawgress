@@ -120,10 +120,14 @@ class Pets(commands.Cog):
             return
 
         reaction = hunger_reaction(food, hunger_before)
-        new_hunger = await database.add_hunger(interaction.guild_id, hunger_restored)
+        new_hunger = await database.add_hunger(interaction.guild_id,hunger_restored)
 
-        # Add XP based on the amount of hunger restored
+        # Notify users that leaderboard has changed (if one surpasses another)
+        previous_list = await database.get_xp_ranking()
+        previous_leader = previous_list[0]
         await database.add_xp(interaction.user.id, interaction.user.name, hunger_restored)
+        current_list = await database.get_xp_ranking()
+        current_leader = current_list[0]
 
         #Display pet card and then message at the buttom
         hunger = await database.get_hunger(interaction.guild_id)
@@ -142,6 +146,9 @@ class Pets(commands.Cog):
             color=discord.Color.from_rgb(97, 191, 174)
         )
         embed.set_image(url="attachment://pet_card.png")
+
+        embed.set_footer(text="Pawgress • Study and feed your pet!")
+
         embed.add_field(
             name=f"**{interaction.user.display_name}** fed {pet[1]} **{item_name}**!",
             value=(
@@ -150,9 +157,16 @@ class Pets(commands.Cog):
             inline=False,
         )
 
-        embed.set_footer(text="Pawgress • Study and feed your pet!")
-
         await interaction.response.send_message(embed=embed, file=file)
+
+        if previous_list != None and current_list != None:
+        
+            if previous_leader[0] != current_leader[0]:
+                await self.announce_leaderboard(
+                    interaction,
+                    previous_leader,
+                    current_leader
+                )
 
     @pet_feed.autocomplete("food")
     async def pet_feed_autocomplete(self, interaction: discord.Interaction, current: str):
@@ -203,6 +217,12 @@ class Pets(commands.Cog):
 
         await interaction.response.send_message(f"Pet messages will now be sent to {channel.mention}.")
 
+    #When a user surpasses another in first place
+    async def announce_leaderboard(self, interaction, previous_leader, current_leader):
+        await interaction.followup.send(
+            f"<@{current_leader[0]}> has taken first place "
+            f"from <@{previous_leader[0]}> in the leaderboard!"
+        )
 
 async def setup(bot):
     await bot.add_cog(Pets(bot))

@@ -7,7 +7,7 @@ import datetime
 print(database.__file__)
 print(dir(database))
 
-POST_TIME = datetime.time(hour=23, minute=0, tzinfo=datetime.timezone.utc)
+POST_TIME = datetime.time(hour=6, minute=0, tzinfo=datetime.timezone.utc)
 
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 async def get_guild_leaderboard(guild: discord.Guild, limit: int = 10):
