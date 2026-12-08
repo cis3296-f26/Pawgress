@@ -6,7 +6,7 @@ import random
 
 #Global Vairables for Hunger
 HUNGER_MAX = 100
-HUNGER_LOSS_PER_HOUR = 5
+HUNGER_LOSS_PER_HOUR = 10
 
 @asynccontextmanager
 async def connect():
