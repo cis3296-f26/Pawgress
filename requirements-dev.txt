@@ -1,5 +1,6 @@
-discord.py
-python-dotenv
-aiosqlite
 pytest
 pytest-asyncio
+pytest-cov
+discord.py
+aiosqlite
+pillow

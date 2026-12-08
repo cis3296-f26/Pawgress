@@ -1,56 +1,31 @@
-from unittest.mock import AsyncMock, MagicMock
-
-import pytest
-
-import createTables
-import database
-import TimeTracker
+import pytest_asyncio
+from unittest.mock import MagicMock, AsyncMock
+import createTables, database, TimeTracker
 
 
-class FakeClock:
-    def __init__(self):
-        self.now = 1000.0
-
-    def time(self):
-        return self.now
-
-    def advance(self, minutes):
-        self.now += minutes * 60
-
-
-@pytest.fixture(autouse=True)
-def fresh_tracker(monkeypatch):
-    # hashmap lives on the class, so every test would share it otherwise
-    monkeypatch.setattr(TimeTracker.TimeTracker, "hashmap", {})
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    fake = FakeClock()
-    monkeypatch.setattr(TimeTracker, "time", fake)
-    return fake
-
-
-@pytest.fixture
+@pytest_asyncio.fixture
 async def db(tmp_path, monkeypatch):
+    """Fresh, isolated SQLite database for every test."""
     path = tmp_path / "data" / "test.db"
     monkeypatch.setattr(createTables, "DB_PATH", path)
     monkeypatch.setattr(database, "DB_PATH", path)
     await createTables.init_db()
-    return path
+    TimeTracker.TimeTracker.hashmap.clear()
+    yield database
 
 
-@pytest.fixture
-def make_interaction():
-    def make(user_id=111, guild_id=999, name="alex"):
-        interaction = MagicMock()
-        interaction.guild_id = guild_id
-        interaction.user.id = user_id
-        interaction.user.name = name
-        interaction.user.display_name = name.title()
-        interaction.user.mention = f"<@{user_id}>"
-        interaction.response.send_message = AsyncMock()
-        interaction.channel.send = AsyncMock()
-        return interaction
+def make_interaction(user_id=1, name="alice", display="Alice", guild_id=100):
+    i = MagicMock()
+    i.guild_id = guild_id
+    i.user.id = user_id
+    i.user.name = name
+    i.user.display_name = display
+    i.response.send_message = AsyncMock()
+    i.response.defer = AsyncMock()
+    i.followup.send = AsyncMock()
+    return i
 
-    return make
+
+def sent(interaction):
+    """(args, kwargs) of the first send_message call."""
+    return interaction.response.send_message.call_args
