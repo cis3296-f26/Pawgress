@@ -2,8 +2,10 @@
 A helpful study bot for discord that acts as a pet for you and your study group! The bot will track your time studying and will reward you for doing so. You may then use your rewards to keep your group pet alive and happy.
 
 ## Installation
-To install the bot to your server, use the link: https://discord.com/oauth2/authorize?client_id=1562131394514255912&permissions=8&integration_type=0&scope=bot
+To install the bot to your server, use the link: https://discord.com/oauth2/authorize?client_id=1562131394514255912&permissions=8&integration_type=0&scope=bot<br>
+The bot should already be running on a server. <br>
 
+If you would like to use your own key and run a local verion follow these steps:<br?>
 To install, and run it locally all you need is the code in this repo and python, python dotenv, discord, and the aiosqulite library, Pillow.<br>
 
 You can use the following commands in terminal:<br>
