@@ -22,7 +22,7 @@ class HungerMonitor(commands.Cog):
         1: "_Please feed me! I'm so hungry!_",                      #Hunger = 25
         2: "_I'm getting a bit hungry. A snack would be nice._"}    #Hunger = 50
 
-    @tasks.loop(minutes=1)
+    @tasks.loop(minutes=60)  # Check every 60 minutes
     async def check_hunger(self):
 
         for guild in self.bot.guilds:
