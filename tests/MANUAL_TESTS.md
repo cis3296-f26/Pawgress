@@ -1,6 +1,6 @@
 # Manual tests
 
-The pytest suite (116 passed, 2 expected failures) covers the logic by mocking Discord, so it can't show whether the commands actually appear and behave in a real server. Run through these in a test server after any big change.
+The pytest suite covers the logic by mocking Discord, so it can't show whether the commands actually appear and behave in a real server. Run through these in a test server after any big change.
 
 ## Setup
 
